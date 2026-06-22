@@ -46,32 +46,21 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        .slide-item {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0;
-            transform: scale(0.98);
-            pointer-events: none;
-            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
-            z-index: 1;
-        }
-        .slide-item.slide-active {
-            opacity: 1;
-            transform: scale(1);
-            pointer-events: auto;
-            z-index: 10;
-        }
         body {
             font-family: 'Noto Sans KR', sans-serif;
             background-color: #f2f7f2; /* Default Light sage/warm green */
+        }
+        /* 프린트 및 인쇄 최적화 */
+        @media print {
+            .no-print { display: none !important; }
+            .print-page-break { page-break-after: always; }
+            body { background-color: #ffffff !important; }
         }
     </style>
 </head>
 <body class="text-gray-800 bg-forest-50/50 dark:bg-forest-950 dark:text-gray-100 transition-colors duration-300">
 
-    <!-- 글로벌 상단 컨트롤 타워 -->
+    <!-- 글로벌 상단 컨트롤 타워 (슬라이드 전환 장치 제거, 깔끔한 문서 전용 헤더로 변형) -->
     <header class="fixed top-0 left-0 w-full z-50 bg-white/95 dark:bg-forest-900/95 backdrop-blur-md border-b border-gray-200/80 dark:border-forest-800/50 px-4 sm:px-8 py-3 transition-colors duration-300">
         <div class="max-w-7xl mx-auto flex items-center justify-between">
             <div class="flex items-center space-x-3">
@@ -80,23 +69,15 @@
                 </div>
                 <div>
                     <span class="text-sm font-bold tracking-widest text-forest-700 dark:text-forest-200 block uppercase">Yangpyeong Bunjiul</span>
-                    <span class="text-xs text-gray-500 dark:text-gray-400">12-Site Premium Strategy</span>
+                    <span class="text-xs text-gray-500 dark:text-gray-400">12-Site Premium Strategy Board</span>
                 </div>
             </div>
 
-            <!-- 컨트롤 버튼 및 보기 모드 스위치 -->
-            <div class="flex items-center space-x-2 sm:space-x-4">
-                <!-- 뷰 모드 토글기 -->
-                <div class="bg-gray-100 dark:bg-forest-950 p-1 rounded-xl border border-gray-200 dark:border-forest-800 flex">
-                    <button id="btn-slide-mode" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-forest-500 text-white">
-                        <i class="fa-solid fa-desktop"></i> <span class="hidden sm:inline">슬라이드 모드</span>
-                    </button>
-                    <button id="btn-scroll-mode" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white">
-                        <i class="fa-solid fa-file-invoice"></i> <span class="hidden sm:inline">전체보기 모드</span>
-                    </button>
-                </div>
-
-                <!-- 테마/도움말 -->
+            <!-- 테마 및 인쇄 버튼 -->
+            <div class="flex items-center space-x-2 sm:space-x-4 no-print">
+                <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-forest-800 text-xs font-bold text-gray-600 dark:text-forest-200 hover:bg-gray-200 dark:hover:bg-forest-700 transition-all flex items-center gap-1.5" title="PDF 저장 및 인쇄">
+                    <i class="fa-solid fa-file-pdf"></i> <span>PDF / 인쇄</span>
+                </button>
                 <button id="theme-toggle" class="p-2.5 rounded-xl bg-gray-100 dark:bg-forest-800 text-gray-600 dark:text-forest-200 hover:bg-gray-200 dark:hover:bg-forest-700 transition-all" title="라이트/다크 테마">
                     <i id="theme-icon" class="fa-solid fa-moon"></i>
                 </button>
@@ -104,20 +85,33 @@
         </div>
     </header>
 
-    <!-- 메인 컨텐츠 컨테이너 -->
-    <main class="pt-20 pb-24 min-h-screen flex items-center justify-center px-4 sm:px-6">
-        
-        <!-- ================= [1. SLIDE MODE CONTAINER] ================= -->
-        <div id="slide-mode-container" class="w-full max-w-6xl mx-auto relative h-[780px] sm:h-[650px] md:h-auto md:aspect-[16/9] flex items-center">
-            
-            <!-- Slide 1: 표지 -->
-            <div class="slide-item slide-active bg-gradient-to-br from-white via-forest-50/50 to-forest-100/40 dark:from-forest-900 dark:to-forest-950 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl overflow-hidden p-8 sm:p-16 relative flex flex-col justify-between transition-colors">
+    <!-- 플로팅 목차 네비게이터 (데스크톱 전용) -->
+    <aside class="fixed right-6 top-32 z-40 hidden xl:flex flex-col space-y-2 bg-white/80 dark:bg-forest-900/80 backdrop-blur-md p-4 rounded-2xl border border-gray-200/50 dark:border-forest-800/50 shadow-lg no-print">
+        <p class="text-[10px] font-black uppercase text-forest-700 dark:text-forest-300 tracking-wider mb-2 border-b border-gray-200 dark:border-forest-800 pb-1.5"><i class="fa-solid fa-list-ol mr-1"></i> 빠르게 이동</p>
+        <a href="#section-1" class="toc-link text-xs font-semibold py-1 px-2 rounded-md text-forest-600 hover:bg-forest-100 dark:text-forest-300 dark:hover:bg-forest-800 transition-all">01. 표지</a>
+        <a href="#section-2" class="toc-link text-xs font-semibold py-1 px-2 rounded-md text-gray-500 hover:bg-forest-100 dark:text-gray-400 dark:hover:bg-forest-800 transition-all">02. 현재 상황</a>
+        <a href="#section-3" class="toc-link text-xs font-semibold py-1 px-2 rounded-md text-gray-500 hover:bg-forest-100 dark:text-gray-400 dark:hover:bg-forest-800 transition-all">03. 강점 재정의</a>
+        <a href="#section-4" class="toc-link text-xs font-semibold py-1 px-2 rounded-md text-gray-500 hover:bg-forest-100 dark:text-gray-400 dark:hover:bg-forest-800 transition-all">04. 포지셔닝</a>
+        <a href="#section-5" class="toc-link text-xs font-semibold py-1 px-2 rounded-md text-gray-500 hover:bg-forest-100 dark:text-gray-400 dark:hover:bg-forest-800 transition-all">05. 핵심 타깃</a>
+        <a href="#section-6" class="toc-link text-xs font-semibold py-1 px-2 rounded-md text-gray-500 hover:bg-forest-100 dark:text-gray-400 dark:hover:bg-forest-800 transition-all">06. 5대 전략</a>
+        <a href="#section-7" class="toc-link text-xs font-semibold py-1 px-2 rounded-md text-gray-500 hover:bg-forest-100 dark:text-gray-400 dark:hover:bg-forest-800 transition-all">07. 데이터 마케팅</a>
+        <a href="#section-8" class="toc-link text-xs font-semibold py-1 px-2 rounded-md text-gray-500 hover:bg-forest-100 dark:text-gray-400 dark:hover:bg-forest-800 transition-all">08. 프로모션 패키지</a>
+        <a href="#section-9" class="toc-link text-xs font-semibold py-1 px-2 rounded-md text-gray-500 hover:bg-forest-100 dark:text-gray-400 dark:hover:bg-forest-800 transition-all">09. 실행 로드맵</a>
+        <a href="#section-10" class="toc-link text-xs font-semibold py-1 px-2 rounded-md text-gray-500 hover:bg-forest-100 dark:text-gray-400 dark:hover:bg-forest-800 transition-all">10. 최종 결론</a>
+    </aside>
+
+    <!-- 메인 컨텐츠 영역 (세로 스크롤 방식 카드 나열) -->
+    <main class="pt-24 pb-20 px-4 sm:px-6 max-w-5xl mx-auto space-y-16">
+
+        <!-- 1. 표지 -->
+        <section id="section-1" class="scroll-mt-24 print-page-break">
+            <div class="bg-gradient-to-br from-white via-forest-50/50 to-forest-100/40 dark:from-forest-900 dark:to-forest-950 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl overflow-hidden p-8 sm:p-16 relative min-h-[500px] flex flex-col justify-between transition-colors">
                 <div class="absolute inset-0 opacity-5 dark:opacity-10 bg-cover bg-center pointer-events-none" style="background-image: url('https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?q=80&w=1200');"></div>
                 <div class="z-10">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-forest-500/10 dark:bg-forest-500/30 text-forest-700 dark:text-forest-200 border border-forest-500/20 mb-8">
                         <i class="fa-solid fa-circle-dot animate-pulse text-rose-500 text-[10px]"></i> 맞춤형 브랜드 및 예약율 빌드업 제안서
                     </span>
-                    <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-forest-900 dark:text-white leading-tight mt-4 font-serif">
+                    <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-forest-900 dark:text-white leading-tight mt-4 font-serif">
                         양평분지울 캠핑장<br>
                         <span class="text-transparent bg-clip-text bg-gradient-to-r from-forest-700 via-forest-600 to-gold-600 dark:from-forest-200 dark:via-forest-100 dark:to-gold-400">예약율 개선 방향</span>
                     </h1>
@@ -135,16 +129,18 @@
                     </div>
                 </div>
             </div>
+        </section>
 
-            <!-- Slide 2: 현재 상황 진단 -->
-            <div class="slide-item bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
+        <!-- 2. 현재 상황 진단 -->
+        <section id="section-2" class="scroll-mt-24 print-page-break">
+            <div class="bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
                 <div>
                     <div class="flex justify-between items-center mb-6">
                         <span class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2.5 py-1 rounded-md border border-rose-500/20">Diagnosis</span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">Slide 02 / 10</span>
+                        <span class="text-xs text-gray-400">Section 02 / 10</span>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">현재 직면한 5가지 핵심 통증 진단</h2>
-                    <p class="text-gray-600 dark:text-gray-400 text-xs sm:text-sm mb-6">소규모의 장점을 흐리는 채널 및 운영 정체의 징후를 명확하게 짚어봅니다.</p>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">현재 직면한 5가지 핵심 통증 진단</h2>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-8">소규모의 장점을 흐리는 채널 및 운영 정체의 징후를 명확하게 짚어봅니다.</p>
 
                     <!-- 5개 아이콘 카드 레이아웃 -->
                     <div class="grid grid-cols-1 sm:grid-cols-5 gap-4">
@@ -190,21 +186,23 @@
                     </div>
                 </div>
 
-                <div class="mt-6 p-4 bg-rose-500/10 rounded-xl border border-rose-500/25 flex items-center gap-3">
+                <div class="mt-8 p-4 bg-rose-500/10 rounded-xl border border-rose-500/25 flex items-center gap-3">
                     <i class="fa-solid fa-triangle-exclamation text-rose-600 dark:text-rose-400 text-base animate-pulse"></i>
-                    <p class="text-xs text-rose-900 dark:text-rose-200">기존 단골 의존율이 과도하게 높으며, 신규 잠재 예약 전환을 가로막는 무색무취한 상세 정보가 원인입니다.</p>
+                    <p class="text-xs text-rose-900 dark:text-rose-200 font-medium">기존 단골 의존율이 과도하게 높으며, 신규 잠재 예약 전환을 가로막는 무색무취한 상세 정보가 원인입니다.</p>
                 </div>
             </div>
+        </section>
 
-            <!-- Slide 3: 캠핑장 핵심 강점 재정의 -->
-            <div class="slide-item bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
+        <!-- 3. 캠핑장 핵심 강점 재정의 -->
+        <section id="section-3" class="scroll-mt-24 print-page-break">
+            <div class="bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
                 <div>
                     <div class="flex justify-between items-center mb-6">
                         <span class="text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-200 bg-forest-500/10 px-2.5 py-1 rounded-md border border-forest-500/20">Redefining Core Strengths</span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">Slide 03 / 10</span>
+                        <span class="text-xs text-gray-400">Section 03 / 10</span>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">작은 캠핑장의 가치 재창출: 5대 핵심 강점</h2>
-                    <p class="text-gray-600 dark:text-gray-400 text-xs sm:text-sm mb-6">소규모의 한계를 최고급 희소 가치로 새롭게 규정하는 강점 구조도입니다.</p>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">작은 캠핑장의 가치 재창출: 5대 핵심 강점</h2>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-8">소규모의 한계를 최고급 희소 가치로 새롭게 규정하는 강점 구조도입니다.</p>
 
                     <!-- 인포그래픽 중심 구조도 -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mt-6">
@@ -223,62 +221,66 @@
                                 <span class="w-8 h-8 rounded-full bg-forest-500/20 flex items-center justify-center text-xs font-black text-forest-700 dark:text-forest-200">1</span>
                                 <div>
                                     <h4 class="font-bold text-gray-900 dark:text-white text-sm">초희소 12개 사이트 독립 구획</h4>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">대규모 야영장의 번잡함을 피하고 오롯이 쉼을 누릴 수 있는 유일무이한 구조</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">대규모 야영장의 번잡함을 피하고 오롯이 쉼을 누릴 수 있는 유일무이한 구조</p>
                                 </div>
                             </div>
                             <div class="flex items-center space-x-4 bg-gray-50/50 dark:bg-forest-950/60 p-3.5 rounded-2xl border border-gray-200/60 dark:border-forest-800/60 hover:border-forest-700/80 transition-all">
                                 <span class="w-8 h-8 rounded-full bg-forest-500/20 flex items-center justify-center text-xs font-black text-forest-700 dark:text-forest-200">2</span>
                                 <div>
                                     <h4 class="font-bold text-gray-900 dark:text-white text-sm">깊은 숲 속 소음 차단 (조용한 분위기)</h4>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">캠퍼 간 매너타임 준수가 보장되는 최적의 소규모 힐링 사이트 존 형성</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">캠퍼 간 매너타임 준수가 보장되는 최적의 소규모 힐링 사이트 존 형성</p>
                                 </div>
                             </div>
                             <div class="flex items-center space-x-4 bg-gray-50/50 dark:bg-forest-950/60 p-3.5 rounded-2xl border border-gray-200/60 dark:border-forest-800/60 hover:border-forest-700/80 transition-all">
                                 <span class="w-8 h-8 rounded-full bg-forest-500/20 flex items-center justify-center text-xs font-black text-forest-700 dark:text-forest-200">3</span>
                                 <div>
                                     <h4 class="font-bold text-gray-900 dark:text-white text-sm">자연 속 극대화된 프라이빗함</h4>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">이웃 텐트의 불필요한 시야 노출이 없는 독점적 구역 설계</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">이웃 텐트의 불필요한 시야 노출이 없는 독점적 구역 설계</p>
                                 </div>
                             </div>
                             <div class="flex items-center space-x-4 bg-gray-50/50 dark:bg-forest-950/60 p-3.5 rounded-2xl border border-gray-200/60 dark:border-forest-800/60 hover:border-forest-700/80 transition-all">
                                 <span class="w-8 h-8 rounded-full bg-forest-500/20 flex items-center justify-center text-xs font-black text-forest-700 dark:text-forest-200">4</span>
                                 <div>
                                     <h4 class="font-bold text-gray-900 dark:text-white text-sm">양평 최적화: 강남 50분대 압도적 접근성</h4>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">금요일 퇴근박, 주중 반차박이 거뜬히 가능한 물리적 근접 우위</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">금요일 퇴근박, 주중 반차박이 거뜬히 가능한 물리적 근접 우위</p>
                                 </div>
                             </div>
                             <div class="flex items-center space-x-4 bg-gray-50/50 dark:bg-forest-950/60 p-3.5 rounded-2xl border border-gray-200/60 dark:border-forest-800/60 hover:border-forest-700/80 transition-all">
                                 <span class="w-8 h-8 rounded-full bg-forest-500/20 flex items-center justify-center text-xs font-black text-forest-700 dark:text-forest-200">5</span>
                                 <div>
                                     <h4 class="font-bold text-gray-900 dark:text-white text-sm">오리지널 자연 속 숲멍/불멍 감성</h4>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">인위적 테마를 배제하고 자연 고유의 정서적 교감을 추구하는 숲 속 쉼터</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">인위적 테마를 배제하고 자연 고유의 정서적 교감을 추구하는 숲 속 쉼터</p>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="text-[11px] text-forest-700 dark:text-forest-300 text-center mt-4 font-semibold">양평분지울의 소형 스케일은 결점이 아닌, 최상의 고품격 ‘독점’을 증명하는 무기입니다.</div>
+                <div class="text-xs text-forest-750 dark:text-forest-300 text-center mt-6 font-semibold">양평분지울의 소형 스케일은 결점이 아닌, 최상의 고품격 ‘독점’을 증명하는 무기입니다.</div>
             </div>
+        </section>
 
-            <!-- Slide 4: 포지셔닝 전략 -->
-            <div class="slide-item bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
+        <!-- 4. 포지셔닝 전략 -->
+        <section id="section-4" class="scroll-mt-24 print-page-break">
+            <div class="bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
                 <div>
                     <div class="flex justify-between items-center mb-6">
                         <span class="text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-200 bg-forest-500/10 px-2.5 py-1 rounded-md border border-forest-500/20">Brand Positioning</span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">Slide 04 / 10</span>
+                        <span class="text-xs text-gray-400">Section 04 / 10</span>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">프리미엄 포지셔닝: 단순한 크기에서 희소가치로</h2>
-                    <p class="text-gray-600 dark:text-gray-400 text-xs sm:text-sm mb-6">한 발 앞선 브랜드 정체성의 리포지셔닝 설계를 직관적인 비교 도식으로 분석합니다.</p>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">프리미엄 포지셔닝: 단순한 크기에서 희소가치로</h2>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-8">한 발 앞선 브랜드 정체성의 리포지셔닝 설계를 직관적인 비교 도식으로 분석합니다.</p>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mt-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch mt-6">
                         <!-- Before Card -->
-                        <div class="bg-red-50/50 dark:bg-red-950/20 border border-red-200 dark:border-red-500/20 p-6 rounded-3xl text-left relative overflow-hidden">
-                            <div class="absolute -right-8 -top-8 text-red-500/10 dark:text-red-500/5 text-8xl font-black">X</div>
-                            <span class="inline-block px-3 py-1 bg-red-100 dark:bg-red-500/10 text-red-700 dark:text-red-400 rounded-lg text-xs font-bold mb-4">기존의 수동적 인지도</span>
-                            <h3 class="text-xl font-extrabold text-gray-900 dark:text-white mb-2">"부지가 비좁고 빈자리 없는 작은 곳"</h3>
-                            <p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-                                다른 거대 오토캠핑장 대비 '12개 사이트밖에 없는 경쟁력 약한 틈새 캠핑장'으로 인식되어 저렴한 가격 경쟁만을 지속 우려하는 구조적 정체
-                            </p>
+                        <div class="bg-red-50/50 dark:bg-red-950/20 border border-red-200 dark:border-red-500/20 p-6 rounded-3xl text-left relative overflow-hidden flex flex-col justify-between">
+                            <div class="absolute -right-8 -top-8 text-red-500/10 dark:text-red-500/5 text-8xl font-black select-none">X</div>
+                            <div>
+                                <span class="inline-block px-3 py-1 bg-red-100 dark:bg-red-500/10 text-red-700 dark:text-red-400 rounded-lg text-xs font-bold mb-4">기존의 수동적 인지도</span>
+                                <h3 class="text-xl font-extrabold text-gray-900 dark:text-white mb-2">"부지가 비좁고 빈자리 없는 작은 곳"</h3>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+                                    다른 거대 오토캠핑장 대비 '12개 사이트밖에 없는 경쟁력 약한 틈새 캠핑장'으로 인식되어 저렴한 가격 경쟁만을 지속 우려하는 구조적 정체
+                                </p>
+                            </div>
                             <div class="mt-8 flex items-center space-x-2 text-rose-600 dark:text-rose-500 text-xs font-bold">
                                 <i class="fa-solid fa-triangle-exclamation animate-bounce"></i>
                                 <span>예약 가치 및 마진 증대의 한계</span>
@@ -286,13 +288,15 @@
                         </div>
 
                         <!-- After Card -->
-                        <div class="bg-forest-50/50 dark:bg-forest-950/90 border-2 border-forest-500/40 dark:border-forest-500/50 p-6 rounded-3xl text-left relative overflow-hidden shadow-lg shadow-forest-500/5 dark:shadow-forest-500/10">
-                            <div class="absolute -right-8 -top-8 text-forest-500/10 dark:text-forest-500/5 text-8xl font-black">✔</div>
-                            <span class="inline-block px-3 py-1 bg-forest-500/20 dark:bg-forest-500/30 text-forest-800 dark:text-forest-100 rounded-lg text-xs font-bold mb-4">변경될 감성 가치관</span>
-                            <h3 class="text-xl font-extrabold text-forest-750 dark:text-gold-400 mb-2">"하루 오직 12팀만 허용되는 비밀 숲"</h3>
-                            <p class="text-xs text-gray-700 dark:text-gray-200 leading-relaxed">
-                                매너 타임 and 프라이빗 숲속 휴식을 원천 보장받는 소형 감성 공간. '나만 알고 싶은 시크릿 쉼터'로 부가가치를 올려 고정 단골 지지층 유치
-                            </p>
+                        <div class="bg-forest-50/50 dark:bg-forest-950/90 border-2 border-forest-500/40 dark:border-forest-500/50 p-6 rounded-3xl text-left relative overflow-hidden shadow-lg shadow-forest-500/5 dark:shadow-forest-500/10 flex flex-col justify-between">
+                            <div class="absolute -right-8 -top-8 text-forest-500/10 dark:text-forest-500/5 text-8xl font-black select-none">✔</div>
+                            <div>
+                                <span class="inline-block px-3 py-1 bg-forest-500/20 dark:bg-forest-500/30 text-forest-800 dark:text-forest-100 rounded-lg text-xs font-bold mb-4">변경될 감성 가치관</span>
+                                <h3 class="text-xl font-extrabold text-forest-750 dark:text-gold-400 mb-2">"하루 오직 12팀만 허용되는 비밀 숲"</h3>
+                                <p class="text-xs text-gray-700 dark:text-gray-200 leading-relaxed">
+                                    매너 타임 and 프라이빗 숲속 휴식을 원천 보장받는 소형 감성 공간. '나만 알고 싶은 시크릿 쉼터'로 부가가치를 올려 고정 단골 지지층 유치
+                                </p>
+                            </div>
                             <div class="mt-8 flex items-center space-x-2 text-forest-600 dark:text-emerald-400 text-xs font-bold animate-pulse">
                                 <i class="fa-solid fa-circle-check"></i>
                                 <span>높은 희소성 ➔ 적극적 예약 결정 트리거로 작용</span>
@@ -302,16 +306,18 @@
                 </div>
                 <div class="text-xs text-center text-gray-500 dark:text-gray-400 mt-6">포지셔닝 메시지만 변경해도 캠퍼들이 결제를 납득하는 기꺼운 '이유'가 생성됩니다.</div>
             </div>
+        </section>
 
-            <!-- Slide 5: 핵심 타깃 고객 -->
-            <div class="slide-item bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
+        <!-- 5. 핵심 타깃 고객 -->
+        <section id="section-5" class="scroll-mt-24 print-page-break">
+            <div class="bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
                 <div>
                     <div class="flex justify-between items-center mb-6">
                         <span class="text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-200 bg-forest-500/10 px-2.5 py-1 rounded-md border border-forest-500/20">Target Persona</span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">Slide 05 / 10</span>
+                        <span class="text-xs text-gray-400">Section 05 / 10</span>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">확보해야 할 고정 핵심 타깃 페르소나</h2>
-                    <p class="text-gray-600 dark:text-gray-400 text-xs sm:text-sm mb-6">소형 프라이빗 존을 누구보다 사랑하고 실제 평일과 상시 예약을 지지해 줄 4개 페르소나 카드입니다.</p>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">확보해야 할 고정 핵심 타깃 페르소나</h2>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-8">소형 프라이빗 존을 누구보다 사랑하고 실제 평일과 상시 예약을 지지해 줄 4개 페르소나 카드입니다.</p>
 
                     <!-- 4개 페르소나 카드 그리드 -->
                     <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mt-4">
@@ -323,7 +329,7 @@
                                 <h4 class="font-bold text-gray-900 dark:text-white text-sm">조용함을 찾는 부부</h4>
                                 <span class="inline-block text-[9px] bg-forest-100 dark:bg-forest-800 text-forest-800 dark:text-forest-200 px-1.5 py-0.5 rounded mt-1 font-bold">평일/조용함/힐링</span>
                             </div>
-                            <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-3 leading-relaxed">아이들 소음이나 매너타임 비준수로 시달려온, 부부만의 진정한 휴식을 찾는 캠퍼 군단.</p>
+                            <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-4 leading-relaxed">아이들 소음이나 매너타임 비준수로 시달려온, 부부만의 진정한 휴식을 찾는 캠퍼 군단.</p>
                         </div>
 
                         <div class="bg-gray-50/50 dark:bg-forest-950 p-5 rounded-2xl border border-gray-200/80 dark:border-forest-800 flex flex-col justify-between text-left hover:border-forest-400 dark:hover:border-forest-700 transition-all shadow-sm">
@@ -334,7 +340,7 @@
                                 <h4 class="font-bold text-gray-900 dark:text-white text-sm">초보/미니멀 캠퍼</h4>
                                 <span class="inline-block text-[9px] bg-forest-100 dark:bg-forest-800 text-forest-800 dark:text-forest-200 px-1.5 py-0.5 rounded mt-1 font-bold">접근성/쉬움/편리</span>
                             </div>
-                            <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-3 leading-relaxed">장비 설치와 캠핑장 적응이 쉽고, 가벼운 장비로 빠른 힐링을 선호해 근교 소형 캠핑장을 수색하는 집단.</p>
+                            <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-4 leading-relaxed">장비 설치와 캠핑장 적응이 쉽고, 가벼운 장비로 빠른 힐링을 선호해 근교 소형 캠핑장을 수색하는 집단.</p>
                         </div>
 
                         <div class="bg-gray-50/50 dark:bg-forest-950 p-5 rounded-2xl border border-gray-200/80 dark:border-forest-800 flex flex-col justify-between text-left hover:border-forest-400 dark:hover:border-forest-700 transition-all shadow-sm">
@@ -345,7 +351,7 @@
                                 <h4 class="font-bold text-gray-900 dark:text-white text-sm">퇴근박/1박 캠퍼</h4>
                                 <span class="inline-block text-[9px] bg-forest-100 dark:bg-forest-800 text-forest-800 dark:text-forest-200 px-1.5 py-0.5 rounded mt-1 font-bold">서울근교/단기체류</span>
                             </div>
-                            <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-3 leading-relaxed">서울 인접 장점을 극대화하여 금~일, 혹은 평일 반차를 활용해 부담 없이 빠르게 휴식을 소유하는 수요층.</p>
+                            <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-4 leading-relaxed">서울 인접 장점을 극대화하여 금~일, 혹은 평일 반차를 활용해 부담 없이 빠르게 휴식을 소유하는 수요층.</p>
                         </div>
 
                         <div class="bg-gray-50/50 dark:bg-forest-950 p-5 rounded-2xl border border-gray-200/80 dark:border-forest-800 flex flex-col justify-between text-left hover:border-forest-400 dark:hover:border-forest-700 transition-all shadow-sm">
@@ -356,22 +362,24 @@
                                 <h4 class="font-bold text-gray-900 dark:text-white text-sm">프라이빗 단골 지지층</h4>
                                 <span class="inline-block text-[9px] bg-forest-100 dark:bg-forest-800 text-forest-800 dark:text-forest-200 px-1.5 py-0.5 rounded mt-1 font-bold">매니아층/재방문</span>
                             </div>
-                            <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-3 leading-relaxed">자주 다니는 캠핑장의 편안함을 깊이 사랑하며 고유 사이트를 고집스럽게 장기 재예약하는 핵심 자산층.</p>
+                            <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-4 leading-relaxed">자주 다니는 캠핑장의 편안함을 깊이 사랑하며 고유 사이트를 고집스럽게 장기 재예약하는 핵심 자산층.</p>
                         </div>
                     </div>
                 </div>
                 <div class="text-xs text-center text-gray-500 dark:text-gray-400 mt-6">불특정 다수가 아닌 이 확실한 타깃에게 메가폰을 높여 즉각적인 성장을 이끌어냅니다.</div>
             </div>
+        </section>
 
-            <!-- Slide 6: 예약율 개선 5대 전략 -->
-            <div class="slide-item bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
+        <!-- 6. 예약율 개선 5대 전략 -->
+        <section id="section-6" class="scroll-mt-24 print-page-break">
+            <div class="bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
                 <div>
                     <div class="flex justify-between items-center mb-6">
                         <span class="text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-200 bg-forest-500/10 px-2.5 py-1 rounded-md border border-forest-500/20">5-Step Improvement Plan</span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">Slide 06 / 10</span>
+                        <span class="text-xs text-gray-400">Section 06 / 10</span>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">예약 성장 드라이브를 거는 5대 입체 전략</h2>
-                    <p class="text-gray-600 dark:text-gray-400 text-xs sm:text-sm mb-6">예약 전단계부터 방문 후 재예약 유인 단계까지의 입체적인 전천후 마케팅 설계입니다.</p>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">예약 성장 드라이브를 거는 5대 입체 전략</h2>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-8">예약 전단계부터 방문 후 재예약 유인 단계까지의 입체적인 전천후 마케팅 설계입니다.</p>
 
                     <!-- 가로형 스텝 플로우 구조도 -->
                     <div class="grid grid-cols-1 sm:grid-cols-5 gap-4 mt-8 relative">
@@ -423,16 +431,18 @@
                 </div>
                 <div class="text-xs text-center text-forest-700 dark:text-forest-300 mt-6 font-semibold">흐름에 맞춘 단계적 전략은 사장님의 운영 수고를 줄이고 매출을 폭발적으로 견인합니다.</div>
             </div>
+        </section>
 
-            <!-- Slide 7: 땡큐캠핑 데이터 기반 마케팅 -->
-            <div class="slide-item bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
+        <!-- 7. 땡큐캠핑 데이터 기반 마케팅 -->
+        <section id="section-7" class="scroll-mt-24 print-page-break">
+            <div class="bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
                 <div>
                     <div class="flex justify-between items-center mb-6">
                         <span class="text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-200 bg-forest-500/10 px-2.5 py-1 rounded-md border border-forest-500/20">Data-Driven Platform</span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">Slide 07 / 10</span>
+                        <span class="text-xs text-gray-400">Section 07 / 10</span>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">땡큐캠핑 독점 데이터를 활용한 고속 스마트 마케팅</h2>
-                    <p class="text-gray-600 dark:text-gray-400 text-xs sm:text-sm mb-6">고객의 관심사를 추적하고 예약 장벽을 낮추는 스마트 오토메이션 워크플로우를 보여줍니다.</p>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">땡큐캠핑 독점 데이터를 활용한 고속 스마트 마케팅</h2>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-8">고객의 관심사를 추적하고 예약 장벽을 낮추는 스마트 오토메이션 워크플로우를 보여줍니다.</p>
 
                     <!-- 고객 데이터 플로우 구조도 -->
                     <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-center mt-6">
@@ -464,7 +474,7 @@
                         </div>
                     </div>
 
-                    <div class="bg-forest-50 dark:bg-forest-500/10 border border-forest-200 dark:border-forest-500/20 p-4 rounded-2xl flex items-center justify-between gap-4 mt-6">
+                    <div class="bg-forest-50 dark:bg-forest-500/10 border border-forest-200 dark:border-forest-500/20 p-4 rounded-2xl flex items-center justify-between gap-4 mt-8">
                         <div class="flex items-center space-x-3">
                             <span class="p-2 bg-forest-500/10 dark:bg-forest-500/20 rounded-xl text-forest-700 dark:text-forest-200"><i class="fa-solid fa-tags animate-pulse"></i></span>
                             <div>
@@ -474,20 +484,22 @@
                         </div>
                     </div>
                 </div>
-                <div class="text-xs text-center text-gray-500 dark:text-gray-400 mt-4">단순한 감 위주의 운영이 아닌 철저한 타겟 고객의 행동 흐름을 바탕으로 지출을 성과로 직접 치환합니다.</div>
+                <div class="text-xs text-center text-gray-500 dark:text-gray-400 mt-6">단순한 감 위주의 운영이 아닌 철저한 타겟 고객의 행동 흐름을 바탕으로 지출을 성과로 직접 치환합니다.</div>
             </div>
+        </section>
 
-            <!-- Slide 8: 상품/프로모션 구성 -->
-            <div class="slide-item bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
+        <!-- 8. 상품/프로모션 구성 -->
+        <section id="section-8" class="scroll-mt-24 print-page-break">
+            <div class="bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
                 <div>
                     <div class="flex justify-between items-center mb-6">
                         <span class="text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-200 bg-forest-500/10 px-2.5 py-1 rounded-md border border-forest-500/20">Special Promotions</span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">Slide 08 / 10</span>
+                        <span class="text-xs text-gray-400">Section 08 / 10</span>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">고객을 무조건 움직이게 하는 5가지 맞춤형 특화 패키지</h2>
-                    <p class="text-gray-600 dark:text-gray-400 text-xs sm:text-sm mb-4">단순 자리 예약을 넘어 특별한 목적성이 강조된 패키지를 탑재해 예약 건당 단가 및 예약을 극대화합니다.</p>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">고객을 무조건 움직이게 하는 5가지 맞춤형 특화 패키지</h2>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-6">단순 자리 예약을 넘어 특별한 목적성이 강조된 패키지를 탑재해 예약 건당 단가 및 예약을 극대화합니다.</p>
 
-                    <!-- 상품 카드형 인포그래픽 -->
+                    <!-- 상품 카드형 인포그래픽 (요청하신 완벽한 박스 중앙 정렬 유지) -->
                     <div class="grid grid-cols-1 sm:grid-cols-5 gap-4 mt-4">
                         <div class="bg-gray-50/50 dark:bg-forest-950 p-4.5 rounded-2xl border border-gray-150 dark:border-forest-800/80 hover:border-forest-400 dark:hover:border-forest-600 transition-all flex flex-col justify-center items-center text-center h-52 shadow-sm gap-y-2">
                             <div class="text-gold-500 dark:text-gold-400 text-2xl"><i class="fa-solid fa-moon animate-pulse"></i></div>
@@ -535,23 +547,25 @@
                         </div>
                     </div>
                 </div>
-                <div class="text-xs text-center text-gray-500 dark:text-gray-400 mt-4">단순 판매를 넘어서 가치를 소유하고 체험하는 방향으로 예약 결정을 능동적으로 주도합니다.</div>
+                <div class="text-xs text-center text-gray-500 dark:text-gray-400 mt-6">단순 판매를 넘어서 가치를 소유하고 체험하는 방향으로 예약 결정을 능동적으로 주도합니다.</div>
             </div>
+        </section>
 
-            <!-- Slide 9: 3개월 실행 로드맵 -->
-            <div class="slide-item bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
+        <!-- 9. 3개월 실행 로드맵 -->
+        <section id="section-9" class="scroll-mt-24 print-page-break">
+            <div class="bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
                 <div>
                     <div class="flex justify-between items-center mb-6">
                         <span class="text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-200 bg-forest-500/10 px-2.5 py-1 rounded-md border border-forest-500/20">3-Month Roadmap</span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">Slide 09 / 10</span>
+                        <span class="text-xs text-gray-400">Section 09 / 10</span>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">실행 로드맵: 3단계 즉각 가동 타임라인</h2>
-                    <p class="text-gray-600 dark:text-gray-400 text-xs sm:text-sm mb-6">혼선 없는 즉각적이고 점진적인 성장 가동 계획을 월별 명쾌한 타스크로 제공합니다.</p>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">실행 로드맵: 3단계 즉각 가동 타임라인</h2>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-8">혼선 없는 즉각적이고 점진적인 성장 가동 계획을 월별 명쾌한 타스크로 제공합니다.</p>
 
                     <!-- 로드맵 타임라인 구조 -->
                     <div class="space-y-4 mt-4">
                         <div class="flex items-start space-x-4 bg-gray-50/50 dark:bg-forest-950/60 p-4 rounded-2xl border border-gray-200/60 dark:border-forest-800/60">
-                            <div class="bg-forest-500 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-xl">1단계 (즉각 실행)</div>
+                            <div class="bg-forest-500 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-xl flex-shrink-0">1단계 (즉각 실행)</div>
                             <div>
                                 <h4 class="font-bold text-gray-900 dark:text-white text-sm">상세페이지 및 감성 사진 대대적 전면 교체</h4>
                                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
@@ -561,7 +575,7 @@
                         </div>
 
                         <div class="flex items-start space-x-4 bg-gray-50/50 dark:bg-forest-950/60 p-4 rounded-2xl border border-gray-200/60 dark:border-forest-800/60">
-                            <div class="bg-gold-500 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-xl">2단계 (2개월 차)</div>
+                            <div class="bg-gold-500 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-xl flex-shrink-0">2단계 (2개월 차)</div>
                             <div>
                                 <h4 class="font-bold text-gray-900 dark:text-white text-sm">소규모 테마 기획전 입점 및 빈자리 즉시 연동 프로모션</h4>
                                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
@@ -571,7 +585,7 @@
                         </div>
 
                         <div class="flex items-start space-x-4 bg-gray-50/50 dark:bg-forest-950/60 p-4 rounded-2xl border border-gray-200/60 dark:border-forest-800/60">
-                            <div class="bg-forest-700 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-xl">3단계 (3개월 차)</div>
+                            <div class="bg-forest-700 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-xl flex-shrink-0">3단계 (3개월 차)</div>
                             <div>
                                 <h4 class="font-bold text-gray-900 dark:text-white text-sm">단골 DB 체계적 자산화 구축 및 고유 가격 차등 전략 최적화</h4>
                                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
@@ -581,23 +595,25 @@
                         </div>
                     </div>
                 </div>
-                <div class="text-xs text-center text-gray-500 dark:text-gray-400 mt-4">명확한 단기 우선순위 선정을 통해 지치지 않는 영리한 변화의 완성을 이뤄냅니다.</div>
+                <div class="text-xs text-center text-gray-500 dark:text-gray-400 mt-6">명확한 단기 우선순위 선정을 통해 지치지 않는 영리한 변화의 완성을 이뤄냅니다.</div>
             </div>
+        </section>
 
-            <!-- Slide 10: 기대 효과 및 결론 -->
-            <div class="slide-item bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
+        <!-- 10. 기대 효과 및 결론 -->
+        <section id="section-10" class="scroll-mt-24 print-page-break">
+            <div class="bg-white dark:bg-forest-900/90 rounded-3xl border border-gray-200/80 dark:border-forest-800/80 shadow-2xl p-8 sm:p-12 flex flex-col justify-between transition-colors">
                 <div>
                     <div class="flex justify-between items-center mb-6">
                         <span class="text-xs font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400 bg-gold-500/10 px-2.5 py-1 rounded-md border border-gold-500/20">Final Milestones</span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">Slide 10 / 10</span>
+                        <span class="text-xs text-gray-400">Section 10 / 10</span>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">도입 3개월 후 얻게 될 정량적·정성적 핵심 지표</h2>
-                    <p class="text-gray-600 dark:text-gray-400 text-xs sm:text-sm mb-6">단순한 매출 증가를 넘어 양평분지울 캠핑장의 명확한 브랜드 완성이 목표입니다.</p>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">도입 3개월 후 얻게 될 정량적·정성적 핵심 지표</h2>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-8">단순한 매출 증가를 넘어 양평분지울 캠핑장의 명확한 브랜드 완성이 목표입니다.</p>
 
                     <!-- 기대효과 5대 KPI 카드 구조 -->
-                    <div class="grid grid-cols-1 sm:grid-cols-5 gap-4">
-                        <div class="bg-gray-50/50 dark:bg-forest-950 p-5 rounded-2xl border border-gray-200/80 dark:border-forest-800 text-center flex flex-col justify-between h-44 shadow-sm">
-                            <span class="text-gold-500 dark:text-gold-400 text-2xl"><i class="fa-solid fa-chart-line"></i></span>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+                        <div class="bg-gray-50/50 dark:bg-forest-950 p-5 rounded-2xl border border-gray-200/80 dark:border-forest-800 text-center flex flex-col justify-between h-40 shadow-sm">
+                            <span class="text-gold-500 dark:text-gold-400 text-xl"><i class="fa-solid fa-chart-line"></i></span>
                             <div>
                                 <span class="text-[10px] text-gray-500 dark:text-gray-400 block">전체 예약률</span>
                                 <span class="text-xl font-black text-forest-750 dark:text-white block mt-1">+35% ↑</span>
@@ -605,8 +621,8 @@
                             <span class="text-[9px] text-forest-600 dark:text-emerald-400 font-bold">정량적 성장</span>
                         </div>
 
-                        <div class="bg-gray-50/50 dark:bg-forest-950 p-5 rounded-2xl border border-gray-200/80 dark:border-forest-800 text-center flex flex-col justify-between h-44 shadow-sm">
-                            <span class="text-gold-500 dark:text-gold-400 text-2xl"><i class="fa-solid fa-user-plus"></i></span>
+                        <div class="bg-gray-50/50 dark:bg-forest-950 p-5 rounded-2xl border border-gray-200/80 dark:border-forest-800 text-center flex flex-col justify-between h-40 shadow-sm">
+                            <span class="text-gold-500 dark:text-gold-400 text-xl"><i class="fa-solid fa-user-plus"></i></span>
                             <div>
                                 <span class="text-[10px] text-gray-500 dark:text-gray-400 block">신규 유입률</span>
                                 <span class="text-xl font-black text-forest-750 dark:text-white block mt-1">2배 돌파</span>
@@ -614,8 +630,8 @@
                             <span class="text-[9px] text-forest-600 dark:text-emerald-400 font-bold">고객 풀 확장</span>
                         </div>
 
-                        <div class="bg-gray-50/50 dark:bg-forest-950 p-5 rounded-2xl border border-gray-200/80 dark:border-forest-800 text-center flex flex-col justify-between h-44 shadow-sm">
-                            <span class="text-gold-500 dark:text-gold-400 text-2xl"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                        <div class="bg-gray-50/50 dark:bg-forest-950 p-5 rounded-2xl border border-gray-200/80 dark:border-forest-800 text-center flex flex-col justify-between h-40 shadow-sm">
+                            <span class="text-gold-500 dark:text-gold-400 text-xl"><i class="fa-solid fa-clock-rotate-left"></i></span>
                             <div>
                                 <span class="text-[10px] text-gray-500 dark:text-gray-400 block">단골 재방문율</span>
                                 <span class="text-xl font-black text-forest-750 dark:text-white block mt-1">+45% 확보</span>
@@ -623,8 +639,8 @@
                             <span class="text-[9px] text-forest-600 dark:text-emerald-400 font-bold">락인 가동률</span>
                         </div>
 
-                        <div class="bg-gray-50/50 dark:bg-forest-950 p-5 rounded-2xl border border-gray-200/80 dark:border-forest-800 text-center flex flex-col justify-between h-44 shadow-sm">
-                            <span class="text-gold-500 dark:text-gold-400 text-2xl"><i class="fa-solid fa-house-circle-xmark"></i></span>
+                        <div class="bg-gray-50/50 dark:bg-forest-950 p-5 rounded-2xl border border-gray-200/80 dark:border-forest-800 text-center flex flex-col justify-between h-40 shadow-sm">
+                            <span class="text-gold-500 dark:text-gold-400 text-xl"><i class="fa-solid fa-house-circle-xmark"></i></span>
                             <div>
                                 <span class="text-[10px] text-gray-500 dark:text-gray-400 block">평일 공실 감소</span>
                                 <span class="text-xl font-black text-forest-750 dark:text-white block mt-1">-50% 방어</span>
@@ -632,186 +648,41 @@
                             <span class="text-[9px] text-forest-600 dark:text-emerald-400 font-bold">평일 안정화</span>
                         </div>
 
-                        <div class="bg-gray-50/50 dark:bg-forest-950 p-5 rounded-2xl border border-gray-200/80 dark:border-forest-800 text-center flex flex-col justify-between h-44 shadow-sm">
-                            <span class="text-gold-500 dark:text-gold-400 text-2xl"><i class="fa-solid fa-award"></i></span>
+                        <div class="bg-gray-50/50 dark:bg-forest-950 p-5 rounded-2xl border border-gray-200/80 dark:border-forest-800 text-center flex flex-col justify-between h-40 shadow-sm col-span-2 sm:col-span-1">
+                            <span class="text-gold-500 dark:text-gold-400 text-xl"><i class="fa-solid fa-award"></i></span>
                             <div>
                                 <span class="text-[10px] text-gray-500 dark:text-gray-400 block">브랜드 가치</span>
-                                <span class="text-base font-black text-forest-750 dark:text-white block mt-1">No.1 프라이빗</span>
+                                <span class="text-sm font-black text-forest-750 dark:text-white block mt-1">No.1 프라이빗</span>
                             </div>
                             <span class="text-[9px] text-forest-600 dark:text-emerald-400 font-bold">명확한 독점</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="mt-6 p-4 bg-forest-500/10 rounded-xl border border-forest-500/25 flex items-center justify-between gap-4">
-                    <p class="text-xs text-forest-800 dark:text-forest-200">"이제 양평의 작고 평범한 캠핑장에서 벗어나, 캠퍼들에게 오직 단 하루 단 12팀만 허용되는 소규모 감성 성지로 완성할 때입니다."</p>
+                <div class="mt-8 p-4 bg-forest-500/10 rounded-xl border border-forest-500/25 flex items-center justify-between gap-4">
+                    <p class="text-xs text-forest-850 dark:text-forest-200 leading-relaxed">
+                        "이제 양평의 작고 평범한 캠핑장에서 벗어나, 캠퍼들에게 오직 단 하루 단 12팀만 허용되는 소규모 감성 성지로 완성할 때입니다."
+                    </p>
                 </div>
             </div>
-
-            <!-- 슬라이드 내비게이션 컨트롤 영역 -->
-            <button id="prev-slide" class="absolute -left-12 sm:-left-20 top-1/2 transform -translate-y-1/2 w-10 sm:w-14 h-10 sm:h-14 bg-white/90 dark:bg-forest-800/80 hover:bg-forest-500 dark:hover:bg-forest-500 text-gray-700 dark:text-white rounded-full flex items-center justify-center transition-all z-20 hover:scale-105 active:scale-95 shadow-lg border border-gray-200 dark:border-forest-700/60">
-                <i class="fa-solid fa-chevron-left text-base sm:text-xl"></i>
-            </button>
-            <button id="next-slide" class="absolute -right-12 sm:-right-20 top-1/2 transform -translate-y-1/2 w-10 sm:w-14 h-10 sm:h-14 bg-white/90 dark:bg-forest-800/80 hover:bg-forest-500 dark:hover:bg-forest-500 text-gray-700 dark:text-white rounded-full flex items-center justify-center transition-all z-20 hover:scale-105 active:scale-95 shadow-lg border border-gray-200 dark:border-forest-700/60">
-                <i class="fa-solid fa-chevron-right text-base sm:text-xl"></i>
-            </button>
-        </div>
-
-        <!-- ================= [2. SCROLL MODE CONTAINER (HIDDEN BY DEFAULT)] ================= -->
-        <div id="scroll-mode-container" class="hidden w-full max-w-4xl mx-auto space-y-12">
-            <!-- 자바스크립트에 의해 슬라이드가 복사 배치됩니다. -->
-        </div>
+        </section>
 
     </main>
 
     <!-- 하단 상태 바 -->
-    <footer class="fixed bottom-0 left-0 w-full z-40 bg-white/90 dark:bg-forest-950/90 backdrop-blur-md border-t border-gray-200 dark:border-forest-800/50 py-3 px-4 transition-colors">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-            <p>© 2026 Yangpyeong Bunjiul x ThankQ Camping Strategy Group.</p>
-            <div id="slide-progress-bar" class="flex items-center space-x-1">
-                <!-- 동적으로 생성되는 도트형 슬라이드 추적자 -->
-            </div>
-            <p class="hidden sm:block">키보드 <kbd class="px-1.5 py-0.5 bg-gray-100 dark:bg-forest-900 border border-gray-200 dark:border-forest-800 rounded font-sans text-[10px]">←</kbd> <kbd class="px-1.5 py-0.5 bg-gray-100 dark:bg-forest-900 border border-gray-200 dark:border-forest-800 rounded font-sans text-[10px]">→</kbd> 로 넘겨볼 수 있습니다.</p>
+    <footer class="bg-white/90 dark:bg-forest-950/90 backdrop-blur-md border-t border-gray-200 dark:border-forest-800/50 py-6 px-4 transition-colors text-center no-print">
+        <div class="max-w-7xl mx-auto space-y-2 text-xs text-gray-500 dark:text-gray-400">
+            <p class="font-bold text-forest-600 dark:text-forest-300">© 2026 Yangpyeong Bunjiul x ThankQ Camping Strategy Group.</p>
+            <p>본 제안서는 땡큐캠핑의 빅데이터와 리브랜딩 최적화 모델에 기반하여 맞춤형으로 제작되었습니다.</p>
         </div>
     </footer>
 
     <!-- Interactive JS Script -->
     <script>
-        // 1. 상태 변수 및 요소 초기화
-        const slides = document.querySelectorAll('.slide-item');
-        const prevBtn = document.getElementById('prev-slide');
-        const nextBtn = document.getElementById('next-slide');
-        const slideModeContainer = document.getElementById('slide-mode-container');
-        const scrollModeContainer = document.getElementById('scroll-mode-container');
-        const btnSlideMode = document.getElementById('btn-slide-mode');
-        const btnScrollMode = document.getElementById('btn-scroll-mode');
+        // 1. 테마/다크모드 제어 테마 엔진
         const themeToggle = document.getElementById('theme-toggle');
         const themeIcon = document.getElementById('theme-icon');
-        const progressBar = document.getElementById('slide-progress-bar');
 
-        let currentIdx = 0;
-        let viewMode = 'slide'; // 'slide' or 'scroll'
-
-        // 2. 동적 프로그레스 도트 인디케이터 생성
-        slides.forEach((_, i) => {
-            const dot = document.createElement('button');
-            dot.className = `w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === 0 ? 'bg-forest-600 dark:bg-forest-200 scale-125' : 'bg-gray-300 dark:bg-forest-800 hover:bg-forest-400 dark:hover:bg-forest-600'}`;
-            dot.title = `${i + 1}번 슬라이드로 이동`;
-            dot.addEventListener('click', () => {
-                if (viewMode === 'slide') goToSlide(i);
-            });
-            progressBar.appendChild(dot);
-        });
-
-        // 3. 슬라이드 전환 및 갱신 기능
-        function updateSlides() {
-            slides.forEach((slide, idx) => {
-                slide.classList.remove('slide-active');
-                if (idx === currentIdx) {
-                    slide.classList.add('slide-active');
-                }
-            });
-
-            // 프로그레스바 도트 업데이트
-            const dots = progressBar.querySelectorAll('button');
-            dots.forEach((dot, i) => {
-                if (i === currentIdx) {
-                    dot.className = "w-2.5 h-2.5 rounded-full transition-all duration-300 bg-forest-600 dark:bg-forest-200 scale-125";
-                } else {
-                    dot.className = "w-2.5 h-2.5 rounded-full transition-all duration-300 bg-gray-300 dark:bg-forest-800 hover:bg-forest-400 dark:hover:bg-forest-600";
-                }
-            });
-        }
-
-        function goToSlide(targetIdx) {
-            currentIdx = (targetIdx + slides.length) % slides.length;
-            updateSlides();
-        }
-
-        prevBtn.addEventListener('click', () => goToSlide(currentIdx - 1));
-        nextBtn.addEventListener('click', () => goToSlide(currentIdx + 1));
-
-        // 4. 키보드 단축키 지원 (방향키 활용 슬라이드 제어)
-        document.addEventListener('keydown', (e) => {
-            if (viewMode !== 'slide') return;
-            if (e.key === 'ArrowLeft') {
-                goToSlide(currentIdx - 1);
-            } else if (e.key === 'ArrowRight') {
-                goToSlide(currentIdx + 1);
-            }
-        });
-
-        // 5. 모바일 스와이프 제스처 최적화
-        let touchStartX = 0;
-        let touchEndX = 0;
-
-        slideModeContainer.addEventListener('touchstart', (e) => {
-            touchStartX = e.changedTouches[0].screenX;
-        }, { passive: true });
-
-        slideModeContainer.addEventListener('touchend', (e) => {
-            touchEndX = e.changedTouches[0].screenX;
-            handleSwipe();
-        }, { passive: true });
-
-        function handleSwipe() {
-            const minSwipeDistance = 50;
-            const diffX = touchEndX - touchStartX;
-            if (Math.abs(diffX) > minSwipeDistance) {
-                if (diffX > 0) {
-                    goToSlide(currentIdx - 1); // 오른쪽으로 쓸어넘김 (이전 슬라이드)
-                } else {
-                    goToSlide(currentIdx + 1); // 왼쪽으로 쓸어넘김 (다음 슬라이드)
-                }
-            }
-        }
-
-        // 6. 뷰 모드 토글 액션 (슬라이드 모드 vs 전체 스크롤 모드)
-        function setViewMode(mode) {
-            viewMode = mode;
-            if (mode === 'slide') {
-                slideModeContainer.classList.remove('hidden');
-                scrollModeContainer.classList.add('hidden');
-                scrollModeContainer.innerHTML = ''; // 스크롤 노드 리소스 클리어
-                
-                btnSlideMode.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-forest-500 text-white";
-                btnScrollMode.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white";
-                
-                prevBtn.classList.remove('hidden');
-                nextBtn.classList.remove('hidden');
-                progressBar.classList.remove('hidden');
-                updateSlides();
-            } else {
-                slideModeContainer.classList.add('hidden');
-                scrollModeContainer.classList.remove('hidden');
-                
-                // 복사 노드 구성 (각 슬라이드 고유 카드를 순차적으로 복제하여 뷰에 배치)
-                slides.forEach((slide) => {
-                    const clone = slide.cloneNode(true);
-                    clone.classList.remove('slide-hidden', 'slide-transition', 'slide-active', 'w-full', 'absolute', 'inset-0');
-                    clone.classList.add('block', 'mb-8', 'opacity-100', 'scale-100', 'relative', 'min-h-[580px]');
-                    
-                    // 슬라이드 번호나 네비게이터 내부의 메타 요소 제거 처리 (옵션)
-                    const subBadge = clone.querySelector('.text-xs.text-gray-400');
-                    if (subBadge && subBadge.innerText.includes('Slide')) {
-                        subBadge.remove();
-                    }
-                    scrollModeContainer.appendChild(clone);
-                });
-
-                btnSlideMode.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white";
-                btnScrollMode.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-forest-500 text-white";
-                
-                prevBtn.classList.add('hidden');
-                nextBtn.classList.add('hidden');
-                progressBar.classList.add('hidden');
-            }
-        }
-
-        btnSlideMode.addEventListener('click', () => setViewMode('slide'));
-        btnScrollMode.addEventListener('click', () => setViewMode('scroll'));
-
-        // 7. 라이트/다크모드 제어 테마 엔진
         function applyTheme(theme) {
             if (theme === 'dark') {
                 document.documentElement.classList.add('dark');
@@ -833,8 +704,29 @@
         const savedTheme = localStorage.getItem('bunjiul-theme') || 'light';
         applyTheme(savedTheme);
 
-        // 초기 시작 시 슬라이드 동기화 수행
-        updateSlides();
+        // 2. 스크롤 위치 감지 및 목차 하이라이트 인터랙션
+        const sections = document.querySelectorAll('section');
+        const tocLinks = document.querySelectorAll('.toc-link');
+
+        window.addEventListener('scroll', () => {
+            let currentActiveId = "";
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (window.scrollY >= sectionTop - 150) {
+                    currentActiveId = section.getAttribute('id');
+                }
+            });
+
+            tocLinks.forEach(link => {
+                link.classList.remove('bg-forest-100', 'text-forest-700', 'dark:bg-forest-800', 'dark:text-white', 'scale-105');
+                link.classList.add('text-gray-500', 'dark:text-gray-400');
+                if (link.getAttribute('href') === `#${currentActiveId}`) {
+                    link.classList.add('bg-forest-100', 'text-forest-700', 'dark:bg-forest-800', 'dark:text-white', 'scale-105');
+                    link.classList.remove('text-gray-500', 'dark:text-gray-400');
+                }
+            });
+        });
     </script>
 </body>
 </html>
